@@ -1,37 +1,71 @@
-# AI-Powered Invoice & Business Report Automation
+# 🧾 AI-Powered Invoice & Business Report Automation
 
-An n8n workflow that receives invoice details through a webhook, calculates invoice totals, creates a PDF invoice, emails it to the customer, generates an AI-assisted business report, and stores records in Google Sheets.
+An automated invoice generation and business reporting workflow built using **n8n Cloud, OpenAI GPT-4o-mini, Google Sheets, Gmail, and PDFShift API**.
 
-## Workflow overview
+This project automates invoice calculations, generates PDF invoices, emails them to customers, and creates AI-powered business reports.
 
-1. **Invoice & Report Request Webhook** — receives customer and product details.
-2. **Normalize Invoice Data** — maps incoming fields into a consistent structure.
-3. **Calculate Invoice Amount** — calculates subtotal, tax, total, invoice number, and date using JavaScript.
-4. **Save Invoice Data** — appends invoice details to Google Sheets.
-5. **Generate Invoice HTML** — creates invoice markup.
-6. **Convert Invoice HTML to PDF** — sends the HTML to PDFShift and receives a PDF binary file.
-7. **Send Invoice PDF to Customer** — emails the PDF as an attachment.
-8. **Generate AI Business Report** — uses GPT-4o-mini to summarize the transaction and provide business insights.
-9. **Save Business Report** — appends the AI-generated report to Google Sheets.
+## 📌 Project Overview
 
-## Technologies
+Managing invoices and preparing business reports manually can take time and effort.
 
-- n8n Cloud
-- JavaScript (n8n Code node)
-- OpenAI GPT-4o-mini
-- Google Sheets
-- Gmail
-- PDFShift API
-- Webhook / HTTP Request
+This project automates the complete process. When invoice details are submitted through a webhook, the workflow automatically:
 
-## Expected webhook input
+- Receives customer and product information.
+- Calculates subtotal, tax, and total invoice amount.
+- Saves invoice details in Google Sheets.
+- Generates an invoice in HTML format.
+- Converts the HTML invoice into a PDF.
+- Sends the PDF invoice to the customer's email.
+- Uses AI to generate a business report.
+- Saves the generated report in Google Sheets.
 
-Send a `POST` request to the workflow's webhook with JSON similar to:
+## 📸 Workflow Screenshot
+
+![AI Invoice and Business Report Automation Workflow](Invoice_and_business_report.png)
+
+## ✨ Key Features
+
+- **Automated Invoice Calculation:** Calculates subtotal, tax, and final invoice amount.
+- **PDF Invoice Generation:** Creates professional PDF invoices using PDFShift API.
+- **Email Automation:** Automatically sends invoice PDFs to customers through Gmail.
+- **Google Sheets Integration:** Stores invoice and business report data.
+- **AI-Powered Business Reports:** Uses OpenAI GPT-4o-mini to analyze transaction information.
+- **Automated Workflow:** Connects all steps using n8n Cloud.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| n8n Cloud | Workflow automation |
+| OpenAI GPT-4o-mini | AI business report generation |
+| Google Sheets | Invoice and report storage |
+| Gmail | Sending invoice PDFs |
+| PDFShift API | HTML to PDF conversion |
+| JavaScript | Invoice calculations and HTML generation |
+| Webhook | Receiving invoice details |
+
+## 🔄 Workflow Architecture
+
+The workflow contains the following nodes:
+
+1. **Invoice & Report Request Webhook** – Receives invoice information.
+2. **Normalize Invoice Data** – Organizes customer and product details.
+3. **Calculate Invoice Amount** – Calculates subtotal, tax, and total amount.
+4. **Save Invoice Data** – Stores invoice information in Google Sheets.
+5. **Generate Invoice HTML** – Creates the invoice layout.
+6. **Convert Invoice HTML to PDF** – Converts the invoice into a PDF file.
+7. **Send Invoice PDF to Customer** – Emails the PDF invoice to the customer.
+8. **Generate AI Business Report** – Generates business insights using OpenAI.
+9. **Save Business Report** – Stores the AI-generated report in Google Sheets.
+
+## 📥 Sample Input
+
+The workflow accepts invoice details in JSON format:
 
 ```json
 {
-  "customer_name": "Sample Customer",
-  "customer_email": "customer@example.com",
+  "customer_name": "Rahul Sharma",
+  "customer_email": "rahul@example.com",
   "product_name": "Laptop",
   "quantity": 2,
   "unit_price": 45000,
@@ -39,43 +73,78 @@ Send a `POST` request to the workflow's webhook with JSON similar to:
 }
 ```
 
-Example calculation:
-- Subtotal: 90,000
-- Tax (18%): 16,200
-- Total: 106,200
+## 🧮 Invoice Calculation Example
 
-Use test data and an email address you control when testing.
+For the sample input:
 
-## Setup notes
+- Product: Laptop
+- Quantity: 2
+- Unit Price: ₹45,000
+- Tax Rate: 18%
 
-This is a **sanitized portfolio template**, not a ready-to-run workflow. Before importing/running it:
+| Description | Amount |
+|---|---:|
+| Subtotal | ₹90,000 |
+| Tax (18%) | ₹16,200 |
+| **Total Amount** | **₹1,06,200** |
 
-1. Import the JSON into your n8n workspace.
-2. Reconnect your own Google Sheets, Gmail, and OpenAI credentials in n8n.
-3. Replace the Google Sheets document IDs and tab names with your own.
-4. Add your own PDFShift API key securely in the HTTP Request node (prefer n8n credentials or another secret-management method; do not hardcode it in a public workflow export).
-5. Confirm the Gmail recipient expression points to the customer email field.
-6. Check the Google Sheets column headers match the workflow mappings.
-7. Run an end-to-end test with sample data before enabling the workflow.
+The workflow calculates these values automatically.
 
-## Security
+## 🤖 AI Business Report
 
-- Never commit API keys, OAuth tokens, passwords, customer data, or private spreadsheet IDs.
-- The included workflow JSON uses placeholders for secrets and spreadsheet identifiers.
-- Keep the workflow inactive until credentials and test data are configured.
+OpenAI GPT-4o-mini analyzes the invoice and generates a structured business report containing:
 
-## Current project status
+1. **Transaction Summary** – Overview of the transaction.
+2. **Revenue Analysis** – Analysis of total revenue.
+3. **Tax Summary** – Tax calculation details.
+4. **Business Insights** – Useful observations from transaction data.
+5. **Recommendations** – AI-generated suggestions for business improvement.
 
-The workflow was manually executed with test data in the creator's n8n environment. The PDF output and email delivery were reported as successful. This repository contains a sanitized configuration template; users must reconnect their own services and verify the full workflow in their own environment.
+The generated report is saved in Google Sheets for future reference.
 
-## Repository structure
+## ⚙️ Setup Instructions
 
-```text
-AI-Invoice-Business-Report-Automation/
-├── README.md
-├── workflow-sanitized.json
-└── screenshots/
-    └── Workflow.png
-```
+1. Import `workflow-sanitized.json` into your n8n Cloud account.
+2. Configure your Google Sheets credentials.
+3. Connect your Gmail account.
+4. Add your own OpenAI credentials.
+5. Configure your PDFShift API key.
+6. Replace the placeholder Google Sheets IDs and sheet tab names.
+7. Test the workflow using sample invoice data.
+8. Configure the webhook and verify the generated invoice and business report.
 
-Add a screenshot of your own n8n workflow to `screenshots/Workflow.png` before publishing if you want the README to display it.
+**Note:** The shared workflow JSON is a sanitized template. Credentials and API keys must be configured separately before running it.
+
+## 🔐 Security
+
+- API keys and credentials are not included in this repository.
+- Private Google Sheets IDs and personal information have been replaced with placeholders.
+- Users must configure their own credentials.
+- Never upload API keys, passwords, or OAuth tokens to GitHub.
+
+## 🎯 Learning Outcomes
+
+Through this project, I learned how to:
+
+- Build multi-step automation workflows using n8n.
+- Integrate AI models into business automation.
+- Perform calculations using JavaScript.
+- Generate dynamic HTML invoices.
+- Convert HTML documents into PDF files.
+- Automate email delivery with Gmail.
+- Store and manage business data using Google Sheets.
+- Generate AI-powered business insights.
+
+## ✅ Project Status
+
+**Completed and tested with sample data in n8n Cloud.**
+
+The invoice PDF generation and customer email delivery were successfully tested. The AI business report workflow was also executed.
+
+This repository contains a sanitized portfolio template. It is not presented as a production deployment.
+
+---
+
+## 👩‍💻 Author
+
+Created as a portfolio project to demonstrate practical skills in **Agentic AI, workflow automation, API integration, and AI-powered business solutions**.
