@@ -1,0 +1,515 @@
+{
+  "name": "AI-Powered Invoice & Business Report Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generate-invoice-report",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "name": "Invoice & Report Request Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "customer_name",
+              "value": "={{$json.body.customer_name}}",
+              "type": "string"
+            },
+            {
+              "name": "customer_email",
+              "value": "={{$json.body.customer_email}}",
+              "type": "string"
+            },
+            {
+              "name": "product_name",
+              "value": "={{$json.body.product_name}}",
+              "type": "string"
+            },
+            {
+              "name": "quantity",
+              "value": "={{$json.body.quantity}}",
+              "type": "number"
+            },
+            {
+              "name": "unit_price",
+              "value": "={{$json.body.unit_price}}",
+              "type": "number"
+            },
+            {
+              "name": "tax_rate",
+              "value": "={{$json.body.tax_rate}}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "name": "Normalize Invoice Data"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const quantity = Number($json.quantity);\nconst unitPrice = Number($json.unit_price);\nconst taxRate = Number($json.tax_rate);\n\nif (![quantity, unitPrice, taxRate].every(Number.isFinite) ||\n    quantity <= 0 || unitPrice < 0 || taxRate < 0) {\n  throw new Error(\"Please provide valid quantity, unit price, and tax rate.\");\n}\n\nconst subtotal = quantity * unitPrice;\nconst taxAmount = subtotal * (taxRate / 100);\nconst totalAmount = subtotal + taxAmount;\n\nreturn {\n  json: {\n    ...$json,\n    invoice_number: \"INV-\" + Date.now(),\n    subtotal: Number(subtotal.toFixed(2)),\n    tax_amount: Number(taxAmount.toFixed(2)),\n    total_amount: Number(totalAmount.toFixed(2)),\n    invoice_date: new Date().toISOString().split(\"T\")[0]\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "name": "Calculate Invoice Amount"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_INVOICE_GOOGLE_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_INVOICE_SHEET_TAB",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "invoice_number": "={{$json.invoice_number}}",
+            "invoice_date": "={{$json.invoice_date}}",
+            "customer_name": "={{$json.customer_name}}",
+            "customer_email": "={{$json.customer_email}}",
+            "product_name": "={{$json.product_name}}",
+            "quantity": "={{$json.quantity}}",
+            "unit_price": "={{$json.unit_price}}",
+            "subtotal": "={{$json.subtotal}}",
+            "tax_amount": "={{$json.tax_amount}}",
+            "total_amount": "={{$json.total_amount}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_date",
+              "displayName": "invoice_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "unit_price",
+              "displayName": "unit_price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subtotal",
+              "displayName": "subtotal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tax_amount",
+              "displayName": "tax_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_amount",
+              "displayName": "total_amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "name": "Save Invoice Data"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const d = $('Calculate Invoice Amount').first().json;\n\nconst escapeHtml = (value) => String(value ?? \"\").replace(/[&<>\"']/g, (char) => ({\n  \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\"\n}[char]));\n\nconst html = `\n<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<style>\nbody { font-family: Arial, sans-serif; padding: 35px; color: #222; }\nh1 { color: #2457a7; }\ntable { width: 100%; border-collapse: collapse; margin-top: 25px; }\ntd, th { border: 1px solid #ddd; padding: 12px; text-align: left; }\n.total { font-size: 20px; font-weight: bold; }\n</style>\n</head>\n<body>\n<h1>INVOICE</h1>\n<p><b>Invoice Number:</b> ${escapeHtml(d.invoice_number)}</p>\n<p><b>Date:</b> ${escapeHtml(d.invoice_date)}</p>\n<hr>\n<h3>Bill To</h3>\n<p>${escapeHtml(d.customer_name)}</p>\n<p>${escapeHtml(d.customer_email)}</p>\n<table>\n<tr><th>Product</th><th>Quantity</th><th>Unit Price</th></tr>\n<tr>\n<td>${escapeHtml(d.product_name)}</td>\n<td>${escapeHtml(d.quantity)}</td>\n<td>₹${escapeHtml(d.unit_price)}</td>\n</tr>\n</table>\n<p>Subtotal: ₹${escapeHtml(d.subtotal)}</p>\n<p>Tax: ₹${escapeHtml(d.tax_amount)}</p>\n<p class=\"total\">Total: ₹${escapeHtml(d.total_amount)}</p>\n</body>\n</html>`;\n\nreturn { json: { ...d, invoice_html: html } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "name": "Generate Invoice HTML"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.pdfshift.io/v3/convert/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_PDFSHIFT_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { source: $('Generate Invoice HTML').first().json.invoice_html } }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "invoice_pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        1120,
+        0
+      ],
+      "name": "Convert Invoice HTML to PDF"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Calculate Invoice Amount').first().json.customer_email }}",
+        "subject": "Your Invoice - Thank You for Your Purchase",
+        "message": "=<p>Hello {{ $('Calculate Invoice Amount').first().json.customer_name }},</p><p>Thank you for your purchase!</p><p>Please find your invoice PDF attached to this email.</p><p>Regards,<br>Customer Support Team</p>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "invoice_pdf"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1344,
+        0
+      ],
+      "name": "Send Invoice PDF to Customer"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a professional business analyst.\\n\\nAnalyze the following invoice data and create a short business report.\\n\\nCustomer: {{ $('Calculate Invoice Amount').first().json.customer_name }}\\nProduct: {{ $('Calculate Invoice Amount').first().json.product_name }}\\nQuantity: {{ $('Calculate Invoice Amount').first().json.quantity }}\\nSubtotal: {{ $('Calculate Invoice Amount').first().json.subtotal }}\\nTax: {{ $('Calculate Invoice Amount').first().json.tax_amount }}\\nTotal Revenue: {{ $('Calculate Invoice Amount').first().json.total_amount }}\\n\\nCreate a report with: 1. Transaction Summary 2. Revenue Analysis 3. Tax Summary 4. Business Insights 5. Recommendations. Use simple professional English. Do not invent missing information."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1568,
+        0
+      ],
+      "name": "Generate AI Business Report"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_BUSINESS_REPORTS_GOOGLE_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_REPORTS_SHEET_TAB",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "report_date": "={{ $('Calculate Invoice Amount').first().json.invoice_date }}",
+            "invoice_number": "={{ $('Calculate Invoice Amount').first().json.invoice_number }}",
+            "customer_name": "={{ $('Calculate Invoice Amount').first().json.customer_name }}",
+            "product_name": "={{ $('Calculate Invoice Amount').first().json.product_name }}",
+            "quantity": "={{ $('Calculate Invoice Amount').first().json.quantity }}",
+            "total_revenue": "={{ $('Calculate Invoice Amount').first().json.total_amount }}",
+            "AI_business_report": "={{ $json.output[0].content[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "report_date",
+              "displayName": "report_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product_name",
+              "displayName": "product_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_revenue",
+              "displayName": "total_revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "AI_business_report",
+              "displayName": "AI_business_report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1920,
+        0
+      ],
+      "name": "Save Business Report"
+    }
+  ],
+  "connections": {
+    "Invoice & Report Request Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Invoice Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Invoice Data": {
+      "main": [
+        [
+          {
+            "node": "Calculate Invoice Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Invoice Amount": {
+      "main": [
+        [
+          {
+            "node": "Save Invoice Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Invoice Data": {
+      "main": [
+        [
+          {
+            "node": "Generate Invoice HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Invoice HTML": {
+      "main": [
+        [
+          {
+            "node": "Convert Invoice HTML to PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Invoice HTML to PDF": {
+      "main": [
+        [
+          {
+            "node": "Send Invoice PDF to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Invoice PDF to Customer": {
+      "main": [
+        [
+          {
+            "node": "Generate AI Business Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate AI Business Report": {
+      "main": [
+        [
+          {
+            "node": "Save Business Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}
